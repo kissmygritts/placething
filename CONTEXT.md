@@ -20,8 +20,22 @@ _Avoid_: Place, marker, pin, feature, location
 
 A single opaque string naming what a POI is (e.g. `fishing_spot`, `campsite`). Its
 vocabulary and meaning are owned by the consuming project, never by placething; placething
-only stores, indexes, and filters on it.
+only stores, indexes, and filters on it. `point_log` carries its own `kind` on the same
+terms (e.g. `adventure`).
 _Avoid_: Type, category, class, taxonomy
+
+### Point log (`point_log`)
+
+A first-class entity: an **ordered sequence of POI references**, separate from the POI and
+owned by the capability. The compose primitive — an "adventure" is one `kind` of it. Carries
+a UUIDv7 `id`, required `name`, opaque `kind`, optional `tags`, an open `properties` bag,
+`visibility`, and `created_at`/`updated_at` — the POI shape retold one level up. A POI never
+knows what logs it's in; the same POI sits in many. Membership is a separate many-to-many
+**edge** (`{point_log_id, poi_id, position, properties}`) — always ordered, with an opaque
+per-membership `properties` bag; members are POIs only (no nesting). A log's `visibility`
+never widens a member POI's: private members are filtered out for anonymous readers.
+See [ADR-0004](docs/adr/0004-poi-composition-model.md).
+_Avoid_: Collection, adventure (a kind, not the entity), group, set, list, route
 
 ### Tags
 
