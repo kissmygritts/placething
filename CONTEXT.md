@@ -1,41 +1,68 @@
 # CONTEXT — placething
 
-Domain glossary for placething. One entry per term; use these words (not synonyms)
-in issues, code, and docs. Decisions that set these terms live in `docs/adr/`.
+Personal, composable geospatial infrastructure: a set of narrow, deep capabilities that
+the owner's own projects compose. This glossary defines the language shared across those
+capabilities, starting with the POI capability. One entry per term; use these words (not
+synonyms) in issues, code, and docs. Decisions that set these terms live in `docs/adr/`.
 
 ## Glossary
 
-### POI
+### POI (point of interest)
 
-A point of interest — the core entity of the POI capability. (Full entity
-definition pending [#2](https://github.com/kissmygritts/placething/issues/2).)
+A single named point on the earth carrying a server-minted UUIDv7 `id`, a required `name`,
+an opaque `kind`, optional `tags`, an open bag of domain-specific `properties`,
+`created_at`/`updated_at`, and a per-POI `visibility`. The atom of the POI capability.
+Placething stores POIs without knowing what any of them mean — a fishing spot and a
+restaurant are the same shape. See [ADR-0001](docs/adr/0001-poi-domain-model.md).
+_Avoid_: Place, marker, pin, feature, location
+
+### Kind
+
+A single opaque string naming what a POI is (e.g. `fishing_spot`, `campsite`). Its
+vocabulary and meaning are owned by the consuming project, never by placething; placething
+only stores, indexes, and filters on it.
+_Avoid_: Type, category, class, taxonomy
+
+### Tags
+
+An optional list of opaque strings on a POI, indexed and filterable, for cross-cutting
+facets that don't fit the single `kind` axis. Like `kind`, their vocabulary belongs to the
+consumer.
+_Avoid_: Labels, keywords, facets
+
+### Properties
+
+An open JSON bag on a POI holding every domain-specific attribute (species, hours,
+elevation, best light, …). Opaque to placething: carried payload, never validated or
+queried. A property that needs querying is the signal it should be promoted to a `tag`.
+_Avoid_: Attributes, metadata, fields, extras
+
+### Visibility
+
+A per-POI binary field, `public` or `private` (no `unlisted`). `public` POIs are servable
+without authentication; `private` POIs are owner-only. Enforced by the **capability**, not
+by consumers. See [ADR-0002](docs/adr/0002-poi-ownership-and-curation.md).
+_Avoid_: Access level, permission, scope
 
 ### Deployment
 
 A single running instance of a capability that holds exactly **one owner's** data.
-Ownership is deployment-scoped: there is no `owner` field on a POI — the deployment
-*is* the owner boundary. A second owner means a second deployment.
-See [ADR-0001](docs/adr/0001-poi-ownership-and-curation.md).
+Ownership is deployment-scoped: there is no `owner` field on a POI — the deployment *is* the
+owner boundary. A second owner means a second deployment.
+See [ADR-0002](docs/adr/0002-poi-ownership-and-curation.md).
 
 ### Owner
 
-The single person whose data a deployment holds. Reads everything (public and
-private) and performs all curation. Not represented as a field — implied by the
-deployment. See [ADR-0001](docs/adr/0001-poi-ownership-and-curation.md).
-
-### Visibility
-
-A per-POI binary field, `public` or `private` (no `unlisted`). `public` POIs are
-servable without authentication; `private` POIs are owner-only. Enforced by the
-**capability**, not by consumers. See
-[ADR-0001](docs/adr/0001-poi-ownership-and-curation.md).
+The single person whose data a deployment holds. Reads everything (public and private) and
+performs all curation. Not represented as a field — implied by the deployment.
+See [ADR-0002](docs/adr/0002-poi-ownership-and-curation.md).
 
 ### Anonymous reader
 
-An unauthenticated actor. Sees `public` POIs only. This is the personal website's
-visitor. See [ADR-0001](docs/adr/0001-poi-ownership-and-curation.md).
+An unauthenticated actor. Sees `public` POIs only. This is the personal website's visitor.
+See [ADR-0002](docs/adr/0002-poi-ownership-and-curation.md).
 
 ### Curation
 
 Create, edit, delete, and organize operations on POIs. Performed only by the owner.
-See [ADR-0001](docs/adr/0001-poi-ownership-and-curation.md).
+See [ADR-0002](docs/adr/0002-poi-ownership-and-curation.md).

@@ -1,4 +1,4 @@
-# ADR-0001: POI ownership & curation model
+# ADR-0002: POI ownership & curation model
 
 - **Status:** Accepted
 - **Date:** 2026-07-23
