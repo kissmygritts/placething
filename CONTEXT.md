@@ -34,7 +34,10 @@ knows what logs it's in; the same POI sits in many. Membership is a separate man
 **edge** (`{point_log_id, poi_id, position, properties}`) — always ordered, with an opaque
 per-membership `properties` bag; members are POIs only (no nesting). A log's `visibility`
 never widens a member POI's: private members are filtered out for anonymous readers.
-See [ADR-0004](docs/adr/0004-poi-composition-model.md).
+What is intrinsic to the place lives on the POI; what is specific to *this* log's visit
+(timing, framing notes, whether the stop is optional) lives in the edge's `properties`.
+Consumers that need deeper nesting compose logs on their own side of the seam.
+See [ADR-0004](docs/adr/0004-poi-composition-model.md), [ADR-0006](docs/adr/0006-poi-build-order.md).
 _Avoid_: Collection, adventure (a kind, not the entity), group, set, list, route
 
 ### Tags
